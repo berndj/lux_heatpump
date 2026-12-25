@@ -22,7 +22,7 @@ flowchart LR
     end
 
     RS232 --> USB --> SER2NET
-    SER2NET -- "TCP stream (ser2net-host:ser2net-port)" --> COMP
+    SER2NET -- "TCP stream (ser2net-host:4322)" --> COMP
     YAML -. "loads" .-> COMP
 ```
 
