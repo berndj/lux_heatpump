@@ -2,7 +2,7 @@
 
 Read-only (for now) Home Assistant custom component that polls a **Luxtronik-v1** heat pump over RS-232 bridged to TCP via `ser2net`.
 
-![Luxtronik-v1 architecture diagram](./docs/luxtronik-architecture.png)
+![Luxtronik-v1 architecture diagram](./docs/luxtronik-architecture.jpeg)
 
 ## Prerequisites
 
