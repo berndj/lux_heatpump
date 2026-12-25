@@ -1,15 +1,43 @@
-# Home assistant integration for Luxtronik-v1 based heatpump sensors.
+# Home Assistant integration for Luxtronik-v1 based heatpump sensors
+
+Home Assistant custom integration for reading sensors from a Luxtronik-v1 heat pump controller exposed over TCP via `ser2net`.
 
 
-### Prerequisites
-Luxtronik-v1 board RS-232 is connected to with ser2net.
+## Architecture
 
-Example ser2net configuration file, normally located undr /etc/2net.yaml
+```mermaid
+flowchart LR
+    subgraph HeatPump["Luxtronik-v1 Heat Pump"]
+        RS232["RS-232 Serial Port (57600n81)"]
+    end
+
+    subgraph SerialBridge["Serial-to-TCP Host (Debian)"]
+        USB["/dev/serial/by-id/usb-FTDI_..."]
+        SER2NET["ser2net TCP :4322"]
+    end
+
+    subgraph HA["Home Assistant"]
+        YAML["configuration.yaml: platform lux_heatpump"]
+        COMP["custom_components/lux_heatpump/sensor.py"]
+    end
+
+    RS232 --> USB --> SER2NET
+    SER2NET -- "TCP stream (ser2net-host:ser2net-port)" --> COMP
+    YAML -. "loads" .-> COMP
+```
+
+
+## Prerequisites
+
+The Luxtronik-v1 controller's RS-232 interface is bridged to TCP using `ser2net`.
+
+Example `ser2net` configuration, normally located at `/etc/ser2net.yaml`:
+
 ```yaml
 define: &banner \r\nser2net port \p device \d [\B] (Debian GNU/Linux)\r\n\r\n
-connection: &heatpump_rs233
+connection: &heatpump_rs232
     accepter: tcp,4322
-    Enable: on
+    enable: true
     options:
         kickolduser: true
     connector: serialdev,
@@ -17,40 +45,22 @@ connection: &heatpump_rs233
                57600n81,local
 ```
 
-### Architecture
-flowchart LR
-    subgraph HeatPump["Luxtronik-v1 Heat Pump"]
-        RS232["RS-232 Serial Port<br/>57600n81"]
-    end
+## Installation
 
-    subgraph SerialBridge["Serial-to-TCP Host (e.g. Debian)"]
-        USB["/dev/serial/by-id/usb-FTDI_..."]
-        SER2NET["ser2net<br/>TCP :4322"]
-    end
-
-    subgraph HA["Home Assistant"]
-        YAML["configuration.yaml<br/>sensor: platform: lux_heatpump"]
-        COMP["custom_components/lux_heatpump/<br/>sensor.py"]
-    end
-
-    RS232 --> USB --> SER2NET
-    SER2NET -- "TCP stream (ser2net-host:ser2net-port)" --> COMP
-    YAML -. "loads" .-> COMP
-
-### Installation
-
-Copy this folder to `<config_dir>/custom_components/lux_heatpump/`.
-
-Add the following to your `<config_dir>/configuration.yaml` file:
+1. Copy this integration folder to `<config_dir>/custom_components/lux_heatpump/` (ensure it includes `manifest.json` and `sensor.py`).
+2. Add the sensor platform configuration to `<config_dir>/configuration.yaml`:
 
 ```yaml
-# Entry in configuration.yaml entry
 sensor:
   - platform: lux_heatpump
+    ser2net-host: <ser2net_host>
+    ser2net-port: 4322
 ```
 
-### TODO
+3. Restart Home Assistant so the custom component is loaded.
 
-- [ ] Add configuration workflow for hostname,port
-- [ ] Add mode indication (off,party,auto)
-- [ ] Add mode configuration (off,party,auto)
+## TODO
+
+- [ ] Add configuration workflow for hostname, port
+- [ ] Add mode indication (off, party, auto)
+- [ ] Add mode configuration (off, party, auto)
