@@ -1,0 +1,22 @@
+{
+  "title": "Luxtronik-v1 Heat Pump",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to your Luxtronik-v1 heat pump",
+        "description": "Enter the IPv4 address or hostname and TCP port of your ser2net bridge.",
+        "data": {
+          "host": "IP address or hostname",
+          "port": "TCP port"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect. Check the address, port, and ser2net bridge.",
+      "invalid_host": "Enter an IP address or hostname."
+    },
+    "abort": {
+      "single_instance_allowed": "Only one controller is supported. Remove any existing UI or YAML configuration first."
+    }
+  }
+}

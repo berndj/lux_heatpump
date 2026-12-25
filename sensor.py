@@ -1,22 +1,27 @@
 """Platform for sensor integration."""
 
 from __future__ import annotations
+from collections.abc import Callable
 from datetime import datetime
+import logging
 
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorEntity,
     SensorStateClass,
 )
-from homeassistant.const import UnitOfTemperature
+from homeassistant.const import CONF_HOST, CONF_PORT, UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 
-from .const import DOMAIN, HeatPumpType
+from .const import CONTROLLER_STATES, DEFAULT_PORT, DOMAIN, HeatPumpType
 
 # from .heatpump_engine import heatpump_engine
 from .heatpump_engine import HeatPumpMode, my_heatpump_engine, HeatPumpGenStatus
+
+_LOGGER = logging.getLogger(__name__)
 
 
 class Peer:
@@ -41,7 +46,7 @@ class Peer:
         return self.host, self.port
 
 
-peer = Peer("unknown", 4322)
+peer = Peer("unknown", DEFAULT_PORT)
 
 
 def setup_platform(
@@ -51,30 +56,61 @@ def setup_platform(
     discovery_info: DiscoveryInfoType | None = None,
 ) -> None:
     """Set up the sensor platform."""
-    add_entities([HeatpumpSensor1()])
-    add_entities([HeatpumpSensor2()])
-    add_entities([HeatpumpSensor3()])
-    add_entities([HeatpumpSensor4()])
-    add_entities([HeatpumpSensor5()])
-    add_entities([HeatpumpSensor6()])
-    host, port = peer.get_peer()
+    if DOMAIN in hass.data:
+        _LOGGER.error("Only one Luxtronik controller can be configured")
+        return
+    _setup_sensors(
+        hass,
+        str(config["ser2net-host"]),
+        int(config["ser2net-port"]),
+        add_entities,
+        hass.states.set,
+    )
 
-    hass.states.set(DOMAIN + ".controller_mac", "-")
-    hass.states.set(DOMAIN + ".heat_circuit_mode", "-")
-    hass.states.set(DOMAIN + ".hot_water_mode", "-")
-    # main states
-    hass.states.set(DOMAIN + ".operational_status", "-")
-    hass.states.set(DOMAIN + ".system_uptime", "-")
-    hass.states.set(DOMAIN + ".heat_pump_type", "-")
-    hass.states.set(DOMAIN + ".software_version", "-")
-    hass.states.set(DOMAIN + ".biv_level", "-")
-    hass.states.set(DOMAIN + ".compact", "-")
-    hass.states.set(DOMAIN + ".comfort", "-")
-    my_heatpump_engine.host = str(config["ser2net-host"])
-    my_heatpump_engine.port = int(config["ser2net-port"])
-    peer.set_peer(my_heatpump_engine.host, my_heatpump_engine.port)
-    hass.states.set(DOMAIN + ".controller_host", peer.host)
-    hass.states.set(DOMAIN + ".controller_port", peer.port)
+
+async def async_setup_entry(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
+    """Set up the sensor platform from a configuration entry."""
+    if DOMAIN in hass.data:
+        raise ValueError("Only one Luxtronik controller can be configured")
+    _setup_sensors(
+        hass,
+        entry.data[CONF_HOST],
+        entry.data[CONF_PORT],
+        async_add_entities,
+        hass.states.async_set,
+    )
+
+
+def _setup_sensors(
+    hass: HomeAssistant,
+    host: str,
+    port: int,
+    add_entities: AddEntitiesCallback,
+    set_state: Callable[[str, str | int], None],
+) -> None:
+    """Initialize the shared controller and its sensors."""
+    my_heatpump_engine.host = host
+    my_heatpump_engine.port = port
+    peer.set_peer(host, port)
+    for name in CONTROLLER_STATES:
+        set_state(f"{DOMAIN}.{name}", "-")
+    set_state(DOMAIN + ".controller_host", host)
+    set_state(DOMAIN + ".controller_port", port)
+    hass.data[DOMAIN] = my_heatpump_engine
+    add_entities(
+        [
+            HeatpumpSensor1(),
+            HeatpumpSensor2(),
+            HeatpumpSensor3(),
+            HeatpumpSensor4(),
+            HeatpumpSensor5(),
+            HeatpumpSensor6(),
+        ]
+    )
 
 
 class HeatpumpSensor1(SensorEntity):

@@ -3,6 +3,20 @@
 from enum import IntEnum
 
 DOMAIN = "lux_heatpump"
+DEFAULT_PORT = 4322
+
+CONTROLLER_STATES = (
+    "controller_mac",
+    "heat_circuit_mode",
+    "hot_water_mode",
+    "operational_status",
+    "system_uptime",
+    "heat_pump_type",
+    "software_version",
+    "biv_level",
+    "compact",
+    "comfort",
+)
 
 POLL_INTERVAL = 5  # seconds
 

@@ -17,6 +17,7 @@ flowchart LR
     end
 
     subgraph HA["Home Assistant"]
+        UI["Settings: Add integration"]
         YAML["configuration.yaml: platform lux_heatpump"]
         COMP["custom_components/lux_heatpump/sensor.py"]
     end
@@ -24,6 +25,7 @@ flowchart LR
     RS232 --> USB --> SER2NET
     SER2NET -- "TCP stream (ser2net-host:4322)" --> COMP
     YAML -. "loads" .-> COMP
+    UI -. "loads" .-> COMP
 ```
 
 
@@ -47,8 +49,21 @@ connection: &heatpump_rs232
 
 ## Installation
 
-1. Copy this integration folder to `<config_dir>/custom_components/lux_heatpump/` (ensure it includes `manifest.json` and `sensor.py`).
-2. Add the sensor platform configuration to `<config_dir>/configuration.yaml`:
+1. Copy this integration folder, including `config_flow.py` and `translations/`, to `<config_dir>/custom_components/lux_heatpump/`.
+2. Restart Home Assistant once so it discovers the custom integration.
+3. Open **Settings > Devices & services > Add integration** and search for **lux_heatpump**.
+4. Enter the IPv4 address or hostname of the `ser2net` bridge and its TCP port (default: **4322**).
+5. Submit the form. The integration checks the TCP connection and adds the sensors without another restart.
+
+Only one controller is supported. If migrating from YAML, remove the existing
+`lux_heatpump` sensor configuration and restart before adding it through the UI.
+To remove a UI-configured controller, delete its integration entry; this unloads
+the sensors and closes the connection. To change its address or port, delete and
+add the entry again.
+
+### Legacy YAML configuration
+
+YAML configuration remains supported as an alternative to UI setup:
 
 ```yaml
 sensor:
@@ -57,10 +72,10 @@ sensor:
     ser2net-port: 4322
 ```
 
-3. Restart Home Assistant so the custom component is loaded.
+Restart Home Assistant after changing YAML configuration. Do not configure the
+same integration through both YAML and the UI.
 
 ## TODO
 
-- [ ] Add configuration workflow for hostname, port
 - [ ] Add mode indication (off, party, auto)
 - [ ] Add mode configuration (off, party, auto)
