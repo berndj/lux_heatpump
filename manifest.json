@@ -4,7 +4,6 @@
   "version": "2024.10.00",
   "codeowners": ["@berndj"],
   "config_flow": true,
-  "single_config_entry": true,
   "dependencies": [],
   "documentation": "git@github.com:berndj/lux_heatpump.git",
   "iot_class": "local_polling"

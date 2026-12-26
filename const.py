@@ -4,6 +4,7 @@ from enum import IntEnum
 
 DOMAIN = "lux_heatpump"
 DEFAULT_PORT = 4322
+CONF_LEGACY_NAMES = "legacy_names"
 
 CONTROLLER_STATES = (
     "controller_mac",

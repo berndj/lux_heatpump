@@ -361,9 +361,6 @@ class heatpump_engine:
         )
 
 
-my_heatpump_engine = heatpump_engine()
-
-
 if __name__ == "__main__":
     conn = heatpump_engine()
     while True:
