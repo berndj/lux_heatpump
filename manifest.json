@@ -6,5 +6,6 @@
   "config_flow": true,
   "dependencies": [],
   "documentation": "git@github.com:berndj/lux_heatpump.git",
+  "issue_tracker": "https://github.com/berndj/lux_heatpump/issues",
   "iot_class": "local_polling"
 }
