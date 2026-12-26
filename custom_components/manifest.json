@@ -2,6 +2,11 @@
   "domain": "lux_heatpump",
   "name": "lux_heatpump",
   "version": "2026.12.0",
+  "categories": [
+    "climate.heat_pumps_air_conditioning",
+    "climate.water_heaters",
+    "energy.meters_monitoring"
+  ],
   "codeowners": ["@berndj"],
   "config_flow": true,
   "dependencies": [],
