@@ -1,7 +1,7 @@
 {
   "domain": "lux_heatpump",
   "name": "lux_heatpump",
-  "version": "2024.10.00",
+  "version": "2026.12.0",
   "codeowners": ["@berndj"],
   "config_flow": true,
   "dependencies": [],
