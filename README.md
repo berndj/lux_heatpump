@@ -1,4 +1,6 @@
-# Home Assistant integration for Luxtronik-v1 based heatpump sensors
+# Home Assistant integration for Luxtronik-v1 based heat pump controllers
+
+![Lux heatpump logo](brand/icon.png)
 
 Home Assistant custom integration for reading sensors from a Luxtronik-v1 heat pump controller exposed over TCP via `ser2net`.
 
